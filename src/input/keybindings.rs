@@ -295,6 +295,30 @@ mod tests {
     }
 
     #[test]
+    fn page_keys_resolve_to_configured_tab_actions() {
+        let config: crate::config::Config = toml::from_str(
+            r#"
+            [keys]
+            previous_tab = "pgup"
+            next_tab = "pgdown"
+            "#,
+        )
+        .unwrap();
+        assert!(config.collect_diagnostics().is_empty());
+        let keybinds = config.keybinds();
+        for (code, expected) in [
+            (KeyCode::PageUp, KeybindAction::PreviousTab),
+            (KeyCode::PageDown, KeybindAction::NextTab),
+        ] {
+            let key = TerminalKey::new(code, KeyModifiers::empty());
+            assert!(matches!(
+                resolve_direct_binding(&keybinds, &key),
+                Some(KeybindMatch::Action(action)) if action == expected
+            ));
+        }
+    }
+
+    #[test]
     fn one_shared_resolver_handles_direct_prefix_and_indexed_bindings() {
         let keybinds = Keybinds {
             next_tab: crate::config::ActionKeybinds::direct("ctrl+n"),

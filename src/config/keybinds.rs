@@ -1323,6 +1323,8 @@ pub(crate) fn parse_key_combo(s: &str) -> Option<KeyCombo> {
         "right" => KeyCode::Right,
         "up" => KeyCode::Up,
         "down" => KeyCode::Down,
+        "pageup" | "pgup" => KeyCode::PageUp,
+        "pagedown" | "pgdown" | "pgdn" => KeyCode::PageDown,
         "minus" => KeyCode::Char('-'),
         "comma" => KeyCode::Char(','),
         "period" => KeyCode::Char('.'),
@@ -1590,6 +1592,21 @@ mod tests {
             parse_key_combo("v"),
             Some((KeyCode::Char('v'), KeyModifiers::empty()))
         );
+    }
+
+    #[test]
+    fn page_key_aliases_round_trip() {
+        for (name, code) in [
+            ("pageup", KeyCode::PageUp),
+            ("PgUp", KeyCode::PageUp),
+            ("pagedown", KeyCode::PageDown),
+            ("PgDown", KeyCode::PageDown),
+            ("pgdn", KeyCode::PageDown),
+        ] {
+            let combo = (code, KeyModifiers::CONTROL);
+            assert_eq!(parse_key_combo(&format!("ctrl+{name}")), Some(combo));
+            assert_eq!(parse_key_combo(&format_key_combo(combo)), Some(combo));
+        }
     }
 
     #[test]
